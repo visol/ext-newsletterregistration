@@ -6,6 +6,7 @@ use Psr\Http\Message\ResponseInterface;
 use TYPO3\CMS\Core\Crypto\HashService;
 use TYPO3\CMS\Core\Crypto\PasswordHashing\PasswordHashFactory;
 use TYPO3\CMS\Core\Crypto\Random;
+use TYPO3\CMS\Core\Http\PropagateResponseException;
 use TYPO3\CMS\Core\Mail\MailMessage;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
@@ -40,6 +41,17 @@ class FrontendUserController extends ActionController
     {
         $this->view->assign('newFrontendUser', $newFrontendUser);
         return $this->htmlResponse();
+    }
+
+    /**
+     * Requests without form data (e.g. crawlers following the form action URL) are sent back to the form
+     * instead of failing with a RequiredArgumentMissingException.
+     */
+    public function initializeCreateAction(): void
+    {
+        if (!$this->request->hasArgument('newFrontendUser')) {
+            throw new PropagateResponseException($this->redirect('new'), 1764849601);
+        }
     }
 
     public function createAction(FrontendUser $newFrontendUser): ResponseInterface
@@ -190,6 +202,17 @@ class FrontendUserController extends ActionController
             return new ForwardResponse('invalidLink');
         }
         return $this->htmlResponse();
+    }
+
+    /**
+     * Requests without form data are answered like an invalid update instead of failing with a
+     * RequiredArgumentMissingException.
+     */
+    public function initializeUpdateAction(): void
+    {
+        if (!$this->request->hasArgument('frontendUser')) {
+            throw new PropagateResponseException($this->redirect('updateError'), 1764849602);
+        }
     }
 
     public function updateAction(FrontendUser $frontendUser, string $verify = ''): ResponseInterface

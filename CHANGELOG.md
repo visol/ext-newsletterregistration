@@ -1,3 +1,7 @@
+## Unreleased
+
+[BUGFIX] Redirect create/update requests without form data back to the form instead of throwing a RequiredArgumentMissingException
+
 ## 4.0.3 (2026-02-05)
 [BUGFIX] fix preview renderer lable
 [CHORE] update changelog
